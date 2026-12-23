@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"encoding/json"
 	"log"
+	"strings"
 )
 
 type Config struct {
@@ -17,9 +18,8 @@ type Config struct {
 func Setup() {
 	wd, _ := os.Getwd()
 
-	_, err := os.Stat(filepath.Join(wd, "config.json"))
-	if errors.Is(err, fs.ErrNotExist) {
-		fmt.Println("File doesnt exist")
+	if !validateFile(filepath.Join(wd, "config.json")) {
+		log.Fatal("File is not validated")
 	}
 
 	file, err := os.Open("config.json")
@@ -34,4 +34,28 @@ func Setup() {
 	}
 
 	fmt.Printf("Source: %s\n", cfg.SourceFile)
+}
+
+func validateFile(dir string) bool {
+	_, err := os.Stat(dir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return false
+	}
+
+	file, err := os.Open("config.json")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer file.Close()
+
+	var cfg Config
+	if err := json.NewDecoder(file).Decode(&cfg); err != nil {
+		log.Fatal(err)
+	}
+
+	if strings.TrimSpace(cfg.SourceFile) == "" {
+		return false
+	}
+
+	return true
 }
