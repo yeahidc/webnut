@@ -34,6 +34,25 @@ func Setup() {
 	}
 
 	fmt.Printf("Source: %s\n", cfg.SourceFile)
+	
+	ParseHtml(filepath.Join(wd, os.Getenv("SOURCE_FOLDER")))
+}
+
+func ParseHtml(sourceFolder string) {
+	fmt.Println(sourceFolder)
+
+	err := filepath.WalkDir(sourceFolder, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+
+		fmt.Println(path)
+		return nil
+	})
+
+	if err != nil {
+		log.Fatal(err)
+	}
 }
 
 func validateFile(dir string) bool {
