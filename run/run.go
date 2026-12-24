@@ -1,6 +1,7 @@
 package run
 
 import (
+	"bufio"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -61,20 +62,30 @@ func parseAllFiles(sourceFolder string) {
 }
 
 func parseFile(sourceFile string) {
-	content, err := os.ReadFile(sourceFile)
+	file, err := os.Open(sourceFile)
 	if err != nil {
 		log.Fatal(err)
 	}
+	defer file.Close()
 
 	fmt.Printf("Parsing %s\n", sourceFile)
 
-	text := string(content)
-
 	re := regexp.MustCompile(`@([^@]+)@`)
-	matches := re.FindAllStringSubmatch(text, -1)
 
-	for _, match := range matches {
-		fmt.Printf("Extracted: %s\n", match[1])
+	scanner := bufio.NewScanner(file)
+	lineNumber := 0
+
+	for scanner.Scan() {
+		lineNumber++
+		line := scanner.Text()
+
+		matches := re.FindAllStringSubmatch(line, -1)
+		for _, match := range matches {
+			fmt.Printf("Line %d Extracted: %s\n", lineNumber, match[1])
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		log.Fatal(err)
 	}
 }
 
