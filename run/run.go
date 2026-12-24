@@ -1,13 +1,14 @@
 package run
 
 import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"log"
 	"os"
 	"path/filepath"
-	"errors"
-	"io/fs"
-	"fmt"
-	"encoding/json"
-	"log"
+	"regexp"
 	"strings"
 )
 
@@ -34,11 +35,11 @@ func Setup() {
 	}
 
 	fmt.Printf("Source: %s\n", cfg.SourceFile)
-	
-	ParseHtml(filepath.Join(wd, os.Getenv("SOURCE_FOLDER")))
+
+	parseAllFiles(filepath.Join(wd, os.Getenv("SOURCE_FOLDER")))
 }
 
-func ParseHtml(sourceFolder string) {
+func parseAllFiles(sourceFolder string) {
 	fmt.Println(sourceFolder)
 
 	err := filepath.WalkDir(sourceFolder, func(path string, d fs.DirEntry, err error) error {
@@ -47,11 +48,33 @@ func ParseHtml(sourceFolder string) {
 		}
 
 		fmt.Println(path)
+		if strings.Contains(path, ".html") {
+			parseFile(path)
+		}
+
 		return nil
 	})
 
 	if err != nil {
 		log.Fatal(err)
+	}
+}
+
+func parseFile(sourceFile string) {
+	content, err := os.ReadFile(sourceFile)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Printf("Parsing %s\n", sourceFile)
+
+	text := string(content)
+
+	re := regexp.MustCompile(`@([^@]+)@`)
+	matches := re.FindAllStringSubmatch(text, -1)
+
+	for _, match := range matches {
+		fmt.Printf("Extracted: %s\n", match[1])
 	}
 }
 
