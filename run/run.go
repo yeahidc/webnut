@@ -62,6 +62,8 @@ func parseAllFiles(sourceFolder string) {
 }
 
 func parseFile(sourceFile string) {
+	sourceFileName := filepath.Base(sourceFile)
+
 	file, err := os.Open(sourceFile)
 	if err != nil {
 		log.Fatal(err)
@@ -87,6 +89,18 @@ func parseFile(sourceFile string) {
 	if err := scanner.Err(); err != nil {
 		log.Fatal(err)
 	}
+
+	fmt.Printf("Creating file %s\n", sourceFileName)
+	writeFile(sourceFileName)
+}
+
+func writeFile(fileName string) {
+	outDir := os.Getenv("OUT_FOLDER")
+	outFile, err := os.Create(filepath.Join(outDir, fileName))
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer outFile.Close()
 }
 
 func validateFile(dir string) bool {
