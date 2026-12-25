@@ -11,10 +11,13 @@ import (
 	"strings"
 )
 
+var sourceDir = os.Getenv("SOURCE_DIR")
+var outDir = os.Getenv("OUT_DIR")
+
 func Setup() {
 	wd, _ := os.Getwd()
 
-	parseAllFiles(filepath.Join(wd, os.Getenv("SOURCE_FOLDER")))
+	parseAllFiles(filepath.Join(wd, sourceDir))
 }
 
 func parseAllFiles(sourceFolder string) {
@@ -38,24 +41,23 @@ func parseAllFiles(sourceFolder string) {
 	}
 }
 
-func parseFile(sourceFile string) {
-	sourceFileName := filepath.Base(sourceFile)
+var re = regexp.MustCompile(`@([^@]+)@`)
 
-	file, err := os.Open(sourceFile)
+func parseFile(sourcePath string) {
+	sourceName := filepath.Base(sourcePath)
+
+	sourceFile, err := os.Open(sourcePath)
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer file.Close()
+	defer sourceFile.Close()
 
-	fmt.Printf("Parsing %s\n", sourceFile)
+	fmt.Printf("Parsing %s\n", sourcePath)
 
-	re := regexp.MustCompile(`@([^@]+)@`)
-
-	scanner := bufio.NewScanner(file)
+	scanner := bufio.NewScanner(sourceFile)
 	lineNumber := 0
 
-	outDir := os.Getenv("OUT_FOLDER")
-	outFile, err := os.Create(filepath.Join(outDir, sourceFileName))
+	outFile, err := os.Create(filepath.Join(outDir, sourceName))
 	if err != nil {
 		log.Fatal(err)
 	}
