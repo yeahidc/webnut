@@ -77,6 +77,16 @@ func parseFile(sourceFile string) {
 	scanner := bufio.NewScanner(file)
 	lineNumber := 0
 
+	outDir := os.Getenv("OUT_FOLDER")
+	outFile, err := os.Create(filepath.Join(outDir, sourceFileName))
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer outFile.Close()
+
+	writer := bufio.NewWriter(outFile)
+	defer writer.Flush()
+
 	for scanner.Scan() {
 		lineNumber++
 		line := scanner.Text()
@@ -85,22 +95,14 @@ func parseFile(sourceFile string) {
 		for _, match := range matches {
 			fmt.Printf("Line %d Extracted: %s\n", lineNumber, match[1])
 		}
+
+		if _, err := fmt.Fprintln(writer, line); err != nil {
+			log.Fatal(err)
+		}
 	}
 	if err := scanner.Err(); err != nil {
 		log.Fatal(err)
 	}
-
-	fmt.Printf("Creating file %s\n", sourceFileName)
-	writeFile(sourceFileName)
-}
-
-func writeFile(fileName string) {
-	outDir := os.Getenv("OUT_FOLDER")
-	outFile, err := os.Create(filepath.Join(outDir, fileName))
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer outFile.Close()
 }
 
 func validateFile(dir string) bool {
