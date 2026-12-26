@@ -2,6 +2,7 @@ package run
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"io/fs"
 	"log"
@@ -13,6 +14,7 @@ import (
 
 var sourceDir = "source"
 var outDir = "out"
+var variables = "variables.txt"
 
 func Setup() {
 	wd, _ := os.Getwd()
@@ -82,9 +84,10 @@ func parseFile(sourcePath string) {
 
 		updatedLine := re.ReplaceAllStringFunc(text, func(fullMatch string) string {
 			extracted := re.FindStringSubmatch(fullMatch)[1]
+			value := getValue(extracted)
 
-			fmt.Printf("Line %d: %s\n", lineNumber, extracted)
-			return strings.ToUpper(extracted)
+			fmt.Printf("Line %d: %s --> %s\n", lineNumber, extracted, value)
+			return value
 		})
 
 		if _, err := fmt.Fprintln(writer, updatedLine); err != nil {
@@ -94,4 +97,42 @@ func parseFile(sourcePath string) {
 	if err := scanner.Err(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+func getValue(variable string) string {
+	if _, err := os.Lstat(variables); errors.Is(err, os.ErrNotExist) {
+		if _, err := os.Create(variables); err != nil {
+			log.Fatal(err)
+		}
+	} else if err != nil {
+		log.Fatal(err)
+	}
+
+	file, err := os.Open(variables)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+
+		if line == "" {
+			continue
+		}
+
+		key, val, ok := strings.Cut(line, "=")
+		if !ok {
+			continue
+		}
+
+		if key == variable {
+			return val
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		log.Fatal(err)
+	}
+
+	return ""
 }
