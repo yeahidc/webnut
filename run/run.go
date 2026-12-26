@@ -68,14 +68,16 @@ func parseFile(sourcePath string) {
 
 	for scanner.Scan() {
 		lineNumber++
-		line := scanner.Text()
+		text := scanner.Text()
 
-		matches := re.FindAllStringSubmatch(line, -1)
-		for _, match := range matches {
-			fmt.Printf("Line %d Extracted: %s\n", lineNumber, match[1])
-		}
+		updatedLine := re.ReplaceAllStringFunc(text, func(fullMatch string) string {
+			extracted := re.FindStringSubmatch(fullMatch)[1]
 
-		if _, err := fmt.Fprintln(writer, line); err != nil {
+			fmt.Printf("Line %d: %s\n", lineNumber, extracted)
+			return strings.ToUpper(extracted)
+		})
+
+		if _, err := fmt.Fprintln(writer, updatedLine); err != nil {
 			log.Fatal(err)
 		}
 	}
