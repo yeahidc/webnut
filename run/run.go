@@ -11,8 +11,8 @@ import (
 	"strings"
 )
 
-var sourceDir = os.Getenv("SOURCE_DIR")
-var outDir = os.Getenv("OUT_DIR")
+var sourceDir = "source"
+var outDir = "out"
 
 func Setup() {
 	wd, _ := os.Getwd()
@@ -23,7 +23,12 @@ func Setup() {
 func parseAllFiles(sourceFolder string) {
 	fmt.Println(sourceFolder)
 
-	err := filepath.WalkDir(sourceFolder, func(path string, d fs.DirEntry, err error) error {
+	_, err := os.Lstat(filepath.Join(sourceFolder))
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	err = filepath.WalkDir(sourceFolder, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -56,6 +61,11 @@ func parseFile(sourcePath string) {
 
 	scanner := bufio.NewScanner(sourceFile)
 	lineNumber := 0
+
+	_, err = os.Lstat(filepath.Join(outDir))
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	outFile, err := os.Create(filepath.Join(outDir, sourceName))
 	if err != nil {
