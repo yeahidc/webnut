@@ -17,20 +17,18 @@ var outDir = "out"
 var variables = "variables.txt"
 
 func Setup() {
-	wd, _ := os.Getwd()
-
-	parseAllFiles(filepath.Join(wd, sourceDir))
+	parseAllFiles()
 }
 
-func parseAllFiles(sourceFolder string) {
-	fmt.Println(sourceFolder)
+func parseAllFiles() {
+	fmt.Println(sourceDir)
 
-	_, err := os.Lstat(filepath.Join(sourceFolder))
+	_, err := os.Lstat(sourceDir)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	err = filepath.WalkDir(sourceFolder, func(path string, d fs.DirEntry, err error) error {
+	err = filepath.WalkDir(sourceDir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -64,7 +62,7 @@ func parseFile(sourcePath string) {
 	scanner := bufio.NewScanner(sourceFile)
 	lineNumber := 0
 
-	_, err = os.Lstat(filepath.Join(outDir))
+	_, err = os.Lstat(outDir)
 	if err != nil {
 		log.Fatal(err)
 	}
