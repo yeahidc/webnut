@@ -2,7 +2,6 @@ package run
 
 import (
 	"bufio"
-	"errors"
 	"fmt"
 	"io/fs"
 	"log"
@@ -17,18 +16,31 @@ var outDir = "out"
 var variables = "variables.txt"
 
 func Setup() {
+	err := validateFiles()
+	if err != nil {
+		log.Fatal(err)
+	}
 	parseAllFiles()
+}
+
+func validateFiles() error {
+	if _, err := os.Lstat(sourceDir); err != nil {
+		return fmt.Errorf("validate %s: %w", sourceDir, err)
+	}
+	if _, err := os.Lstat(outDir); err != nil {
+		return fmt.Errorf("validate %s: %w", sourceDir, err)
+	}
+	if _, err := os.Lstat(variables); err != nil {
+		return fmt.Errorf("validate %s: %w", sourceDir, err)
+	}
+
+	return nil
 }
 
 func parseAllFiles() {
 	fmt.Println(sourceDir)
 
-	_, err := os.Lstat(sourceDir)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	err = filepath.WalkDir(sourceDir, func(path string, d fs.DirEntry, err error) error {
+	err := filepath.WalkDir(sourceDir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -62,11 +74,6 @@ func parseFile(sourcePath string) {
 	scanner := bufio.NewScanner(sourceFile)
 	lineNumber := 0
 
-	_, err = os.Lstat(outDir)
-	if err != nil {
-		log.Fatal(err)
-	}
-
 	outFile, err := os.Create(filepath.Join(outDir, sourceName))
 	if err != nil {
 		log.Fatal(err)
@@ -98,14 +105,6 @@ func parseFile(sourcePath string) {
 }
 
 func getValue(variable string) string {
-	if _, err := os.Lstat(variables); errors.Is(err, os.ErrNotExist) {
-		if _, err := os.Create(variables); err != nil {
-			log.Fatal(err)
-		}
-	} else if err != nil {
-		log.Fatal(err)
-	}
-
 	file, err := os.Open(variables)
 	if err != nil {
 		log.Fatal(err)
