@@ -13,14 +13,15 @@ import (
 
 var sourceDir = "source"
 var outDir = "out"
-var variables = "variables.txt"
+var variablesFile = "variables.txt"
+var re = regexp.MustCompile(`@([^@]+)@`)
 
 func Setup() {
 	err := validateFiles()
 	if err != nil {
 		log.Fatal(err)
 	}
-	parseAllFiles()
+	parseFiles()
 }
 
 func validateFiles() error {
@@ -30,14 +31,14 @@ func validateFiles() error {
 	if _, err := os.Lstat(outDir); err != nil {
 		return fmt.Errorf("validate %s: %w", sourceDir, err)
 	}
-	if _, err := os.Lstat(variables); err != nil {
+	if _, err := os.Lstat(variablesFile); err != nil {
 		return fmt.Errorf("validate %s: %w", sourceDir, err)
 	}
 
 	return nil
 }
 
-func parseAllFiles() {
+func parseFiles() {
 	fmt.Println(sourceDir)
 
 	err := filepath.WalkDir(sourceDir, func(path string, d fs.DirEntry, err error) error {
@@ -57,8 +58,6 @@ func parseAllFiles() {
 		log.Fatal(err)
 	}
 }
-
-var re = regexp.MustCompile(`@([^@]+)@`)
 
 func parseFile(sourcePath string) {
 	sourceName := filepath.Base(sourcePath)
@@ -106,7 +105,7 @@ func parseFile(sourcePath string) {
 }
 
 func calculateKey(key string) string {
-	value := getValue(key)
+	value := lookupKey(key)
 	if value == "" {
 		return "<!-- No Value set -->"
 	}
@@ -114,8 +113,8 @@ func calculateKey(key string) string {
 	return value
 }
 
-func getValue(variable string) string {
-	file, err := os.Open(variables)
+func lookupKey(variable string) string {
+	file, err := os.Open(variablesFile)
 	if err != nil {
 		log.Fatal(err)
 	}
