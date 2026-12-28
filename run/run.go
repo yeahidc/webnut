@@ -89,10 +89,11 @@ func parseFile(sourcePath string) {
 
 		updatedLine := re.ReplaceAllStringFunc(text, func(fullMatch string) string {
 			extracted := re.FindStringSubmatch(fullMatch)[1]
-			value := getValue(extracted)
+			calculation := calculateKey(extracted)
 
-			fmt.Printf("Line %d: %s --> %s\n", lineNumber, extracted, value)
-			return value
+			fmt.Printf("Line %d: %s --> '%s'\n", lineNumber, extracted, calculation)
+
+			return calculation
 		})
 
 		if _, err := fmt.Fprintln(writer, updatedLine); err != nil {
@@ -102,6 +103,15 @@ func parseFile(sourcePath string) {
 	if err := scanner.Err(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+func calculateKey(key string) string {
+	value := getValue(key)
+	if value == "" {
+		return "<!-- No Value set -->"
+	}
+
+	return value
 }
 
 func getValue(variable string) string {
