@@ -108,12 +108,10 @@ func parseFile(sourcePath string) {
 }
 
 func calculateKey(key string) string {
-	value := lookupKey(key)
-	if value == "" {
-		return "<!-- No Value set -->"
+	if strings.Contains(key, ".") {
+		return lookupFile(key)
 	}
-
-	return value
+	return lookupKey(key)
 }
 
 func lookupKey(variable string) string {
@@ -143,7 +141,7 @@ func lookupKey(variable string) string {
 		log.Fatal(err)
 	}
 
-	return ""
+	return "<!-- Variable does Not Exist -->"
 }
 
 func lookupFile(fileName string) string {
