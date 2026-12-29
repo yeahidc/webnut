@@ -2,6 +2,7 @@ package run
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"io/fs"
 	"log"
@@ -14,6 +15,7 @@ import (
 var sourceDir = "source"
 var outDir = "out"
 var variablesFile = "variables.txt"
+var variablesFolder = "variables"
 var re = regexp.MustCompile(`@([^@]+)@`)
 
 func Setup() {
@@ -22,6 +24,7 @@ func Setup() {
 		log.Fatal(err)
 	}
 	parseFiles()
+	fmt.Println(lookupFile("test1.html"))
 }
 
 func validateFiles() error {
@@ -141,4 +144,20 @@ func lookupKey(variable string) string {
 	}
 
 	return ""
+}
+
+func lookupFile(fileName string) string {
+	path := filepath.Join(variablesFolder, fileName)
+
+	_, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return "<!-- File does Not Exist -->"
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	content := string(data)
+	return content
 }
