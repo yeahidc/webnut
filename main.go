@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/yeahidc/webnut/run"
+	"github.com/yeahidc/webnut/internal/app"
 
 	"fmt"
 )
@@ -9,5 +9,5 @@ import (
 func main() {
 	fmt.Println("Hello, World!")
 
-	run.Setup()
+	app.Setup()
 }
