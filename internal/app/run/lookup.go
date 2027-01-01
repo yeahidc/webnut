@@ -45,7 +45,7 @@ func lookupFile(fileName string) (string, error) {
 
 	_, err := os.Lstat(path)
 	if errors.Is(err, os.ErrNotExist) {
-		return "<!-- File does Not Exist -->", fmt.Errorf("file does not exist at %s: %w", path, err)
+		return "<!-- File does Not Exist -->", fmt.Errorf("file does not exist at %s - %w", path, err)
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
