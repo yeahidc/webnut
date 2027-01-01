@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
-	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,7 +12,7 @@ import (
 func lookupKey(variable string) (string, error) {
 	file, err := os.Open(variablesFile)
 	if err != nil {
-		log.Fatal(err)
+		return "<!-- Error Opening Variables File -->", fmt.Errorf("error opening variables file - %w", err)
 	}
 
 	scanner := bufio.NewScanner(file)
@@ -34,7 +33,7 @@ func lookupKey(variable string) (string, error) {
 		}
 	}
 	if err := scanner.Err(); err != nil {
-		return "<!-- Error Scanning File -->", fmt.Errorf("error scanning file - %w", err)
+		return "<!-- Error Scanning Variables File -->", fmt.Errorf("error scanning variables file - %w", err)
 	}
 
 	return "<!-- Variable does Not Exist -->", fmt.Errorf("variable !%s! does not exist at %s - %w", variable, variablesFile, err)
