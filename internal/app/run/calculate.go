@@ -7,13 +7,13 @@ import (
 
 func calculateKey(key string) string {
 	if strings.Contains(key, ".") {
-		content, err := LookupFile(key)
+		content, err := lookupFile(key)
 		if err != nil {
 			fmt.Println(err)
 		}
 		return content
 	} else {
-		content, err := LookupKey(key)
+		content, err := lookupKey(key)
 		if err != nil {
 			fmt.Println(err)
 		}

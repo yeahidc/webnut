@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-func LookupKey(variable string) (string, error) {
+func lookupKey(variable string) (string, error) {
 	file, err := os.Open(variablesFile)
 	if err != nil {
 		log.Fatal(err)
@@ -40,7 +40,7 @@ func LookupKey(variable string) (string, error) {
 	return "<!-- Variable does Not Exist -->", fmt.Errorf("variable !%s! does not exist at %s - %w", variable, variablesFile, err)
 }
 
-func LookupFile(fileName string) (string, error) {
+func lookupFile(fileName string) (string, error) {
 	path := filepath.Join(variablesFolder, fileName)
 
 	_, err := os.Lstat(path)

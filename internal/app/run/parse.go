@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-func ParseFiles() {
+func parseFiles() {
 	fmt.Println(sourceDir)
 
 	err := filepath.WalkDir(sourceDir, func(path string, d fs.DirEntry, err error) error {
@@ -20,7 +20,7 @@ func ParseFiles() {
 
 		fmt.Println(path)
 		if strings.Contains(path, ".html") {
-			ParseFile(path)
+			parseFile(path)
 		}
 
 		return nil
@@ -31,7 +31,7 @@ func ParseFiles() {
 	}
 }
 
-func ParseFile(sourcePath string) {
+func parseFile(sourcePath string) {
 	sourceName := filepath.Base(sourcePath)
 
 	sourceFile, err := os.Open(sourcePath)

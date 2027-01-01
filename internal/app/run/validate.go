@@ -5,7 +5,7 @@ import (
 	"os"
 )
 
-func ValidateFiles() error {
+func validateFiles() error {
 	if _, err := os.Lstat(sourceDir); err != nil {
 		return fmt.Errorf("validate %s: %w", sourceDir, err)
 	}

@@ -13,10 +13,10 @@ var variablesFolder = "variables"
 var re = regexp.MustCompile(`@([^@]+)@`)
 
 func Run() {
-	err := ValidateFiles()
+	err := validateFiles()
 	if err != nil {
 		log.Fatal(err)
 	}
-	ParseFiles()
-	fmt.Println(LookupFile("test1.html"))
+	parseFiles()
+	fmt.Println(lookupFile("test1.html"))
 }
