@@ -15,6 +15,9 @@ func validateFiles() error {
 	if _, err := os.Lstat(variablesFile); err != nil {
 		return fmt.Errorf("file %s does not exist - %w", variablesFile, err)
 	}
+	if _, err := os.Lstat(variablesFolder); err != nil {
+		return fmt.Errorf("directory %s does not exist - %w", variablesFolder, err)
+	}
 
 	return nil
 }

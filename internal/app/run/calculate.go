@@ -1,21 +1,22 @@
 package run
 
 import (
-	"fmt"
 	"strings"
+
+	"github.com/yeahidc/webnut/internal/output"
 )
 
 func calculateKey(key string) string {
 	if strings.Contains(key, ".") {
 		content, err := lookupFile(key)
 		if err != nil {
-			fmt.Println(err)
+			output.Error(err)
 		}
 		return content
 	} else {
 		content, err := lookupKey(key)
 		if err != nil {
-			fmt.Println(err)
+			output.Error(err)
 		}
 		return content
 	}
