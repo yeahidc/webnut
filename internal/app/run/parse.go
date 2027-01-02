@@ -4,13 +4,12 @@ import (
 	"bufio"
 	"fmt"
 	"io/fs"
-	"log"
 	"os"
 	"path/filepath"
 	"strings"
 )
 
-func parseFiles() {
+func parseFiles() error {
 	fmt.Println(sourceDir)
 
 	err := filepath.WalkDir(sourceDir, func(path string, d fs.DirEntry, err error) error {
@@ -20,23 +19,28 @@ func parseFiles() {
 
 		fmt.Println(path)
 		if strings.Contains(path, ".html") {
-			parseFile(path)
+			err := parseFile(path)
+			if err != nil {
+				return err
+			}
 		}
 
 		return nil
 	})
 
 	if err != nil {
-		log.Fatal(err)
+		return fmt.Errorf("error walking through source directory - %w", err)
 	}
+
+	return nil
 }
 
-func parseFile(sourcePath string) {
+func parseFile(sourcePath string) error {
 	sourceName := filepath.Base(sourcePath)
 
 	sourceFile, err := os.Open(sourcePath)
 	if err != nil {
-		log.Fatal(err)
+		return fmt.Errorf("error opening %s - %w", sourcePath, err)
 	}
 	defer sourceFile.Close()
 
@@ -45,9 +49,10 @@ func parseFile(sourcePath string) {
 	scanner := bufio.NewScanner(sourceFile)
 	lineNumber := 0
 
-	outFile, err := os.Create(filepath.Join(outDir, sourceName))
+	outPath := filepath.Join(outDir, sourceName)
+	outFile, err := os.Create(outPath)
 	if err != nil {
-		log.Fatal(err)
+		return fmt.Errorf("error creating %s - %w", outPath, err)
 	}
 	defer outFile.Close()
 
@@ -68,10 +73,12 @@ func parseFile(sourcePath string) {
 		})
 
 		if _, err := fmt.Fprintln(writer, updatedLine); err != nil {
-			log.Fatal(err)
+			return fmt.Errorf("error writing to %s on line %d - %w", outPath, lineNumber, err)
 		}
 	}
 	if err := scanner.Err(); err != nil {
-		log.Fatal(err)
+		return fmt.Errorf("error scanning through %s - %w", sourcePath, err)
 	}
+
+	return nil
 }

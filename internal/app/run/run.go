@@ -2,8 +2,9 @@ package run
 
 import (
 	"fmt"
-	"log"
 	"regexp"
+
+	"github.com/yeahidc/webnut/internal/output"
 )
 
 var sourceDir = "source"
@@ -15,8 +16,11 @@ var re = regexp.MustCompile(`@([^@]+)@`)
 func Run() {
 	err := validateFiles()
 	if err != nil {
-		log.Fatal(err)
+		output.Fatal(err)
 	}
-	parseFiles()
+	err = parseFiles()
+	if err != nil {
+		output.Error(err)
+	}
 	fmt.Println(lookupFile("test1.html"))
 }
