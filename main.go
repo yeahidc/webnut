@@ -1,17 +1,22 @@
 package main
 
 import (
+	"fmt"
+	"os"
+
 	"github.com/yeahidc/webnut/internal/app/run"
 	"github.com/yeahidc/webnut/internal/output"
-
-	"fmt"
 )
 
 func main() {
-	fmt.Println("Hello, World!")
+	if len(os.Args) <= 2 {
+		output.Fatal(fmt.Errorf("argument needed"))
+	}
 
-	run.Run()
-	errortest := fmt.Errorf("this is a test error son")
-	output.Error(errortest)
-	output.Fatal(errortest)
+	startArg := os.Args[1]
+
+	switch startArg {
+	case "run":
+		run.Run()
+	}
 }
